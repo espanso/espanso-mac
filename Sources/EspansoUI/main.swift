@@ -7,13 +7,15 @@ let arguments = CommandLine.arguments.dropFirst()
 
 switch arguments.first {
 case "tray":
-    try await Task { @MainActor in try TrayCommand.run() }.value
+    try TrayCommand.run()
 case "search":
-    try await Task { @MainActor in try SearchCommand.run() }.value
+    try SearchCommand.run()
 case "troubleshoot":
-    try await Task { @MainActor in try TroubleshootCommand.run() }.value
+    try TroubleshootCommand.run()
 case "welcome":
-    try await Task { @MainActor in try WelcomeCommand.run() }.value
+    try WelcomeCommand.run()
+case "wizard":
+    try WizardCommand.run()
 case nil:
     FileHandle.standardError.write(Data("management window not implemented yet\n".utf8))
     exit(1)
