@@ -10,6 +10,8 @@ case "tray":
     try await Task { @MainActor in try TrayCommand.run() }.value
 case "search":
     try await Task { @MainActor in try SearchCommand.run() }.value
+case "troubleshoot":
+    try await Task { @MainActor in try TroubleshootCommand.run() }.value
 case nil:
     FileHandle.standardError.write(Data("management window not implemented yet\n".utf8))
     exit(1)
