@@ -12,6 +12,8 @@ case "search":
     try await Task { @MainActor in try SearchCommand.run() }.value
 case "troubleshoot":
     try await Task { @MainActor in try TroubleshootCommand.run() }.value
+case "welcome":
+    try await Task { @MainActor in try WelcomeCommand.run() }.value
 case nil:
     FileHandle.standardError.write(Data("management window not implemented yet\n".utf8))
     exit(1)

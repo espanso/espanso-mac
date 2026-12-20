@@ -19,6 +19,10 @@ It follows the same UI protocol as [espanso-win](https://github.com/espanso/espa
 | --- | --- |
 | ![Flyout of the tray icon warning that an app is holding Secure Input, with buttons to explain and auto-fix it](docs/images/tray-secure-input.png) | ![Troubleshoot window listing configuration errors and warnings grouped by file](docs/images/troubleshoot.png) |
 
+| Welcome window |
+| --- |
+| ![Welcome window shown on first run, pointing at the menu bar icon and offering a text field to try espanso](docs/images/welcome.png) |
+
 ## License
 
 GPL-3.0, same as [espanso](https://github.com/espanso/espanso). See [LICENSE](LICENSE).
