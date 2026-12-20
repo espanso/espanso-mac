@@ -2,9 +2,22 @@
 
 The macOS UI for [espanso](https://github.com/espanso/espanso), built with SwiftUI.
 
-Requires **macOS 14+** and uses the Swift **Observation** framework (`@Observable`) for view models,
-following the same UI protocol as [espanso-win](https://github.com/espanso/espanso-win):
+Requires **macOS 26 (Tahoe) or later**. It targets Liquid Glass and current SwiftUI
+(`glassEffect`, `GlassEffectContainer`, the Observation framework's `@Observable`) directly,
+rather than branching for older macOS releases — there is no fallback UI for earlier versions.
+
+It follows the same UI protocol as [espanso-win](https://github.com/espanso/espanso-win):
 [`docs/ch04-05-ui-protocol.md`](https://github.com/espanso/espanso/blob/dev/docs/src/ch04-05-ui-protocol.md).
+
+## Screenshots
+
+| Search | Tray flyout |
+| --- | --- |
+| ![Search window with the triggers, the matches and their files](docs/images/search.png) | ![Flyout of the tray icon, with a switch to disable espanso and a list of actions](docs/images/tray.png) |
+
+| Tray flyout, with Secure Input blocking expansions |
+| --- |
+| ![Flyout of the tray icon warning that an app is holding Secure Input, with buttons to explain and auto-fix it](docs/images/tray-secure-input.png) |
 
 ## License
 
