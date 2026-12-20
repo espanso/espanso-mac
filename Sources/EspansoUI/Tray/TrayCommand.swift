@@ -50,6 +50,10 @@ private final class TrayAppDelegate: NSObject, NSApplicationDelegate, NSWindowDe
         panel.level = .popUpMenu
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
+        // Lets the glassEffect in TrayView show the desktop through it, instead of the panel's
+        // own opaque backing.
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
         panel.delegate = self
         panel.contentView = NSHostingView(rootView: TrayView(viewModel: viewModel))
         panel.setContentSize(panel.contentView?.fittingSize ?? NSSize(width: 220, height: 200))
