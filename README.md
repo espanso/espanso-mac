@@ -15,9 +15,9 @@ It follows the same UI protocol as [espanso-win](https://github.com/espanso/espa
 | --- | --- |
 | ![Search window with the triggers, the matches and their files](docs/images/search.png) | ![Flyout of the tray icon, with a switch to disable espanso and a list of actions](docs/images/tray.png) |
 
-| Tray flyout, with Secure Input blocking expansions |
-| --- |
-| ![Flyout of the tray icon warning that an app is holding Secure Input, with buttons to explain and auto-fix it](docs/images/tray-secure-input.png) |
+| Tray flyout, with Secure Input blocking expansions | Troubleshoot window |
+| --- | --- |
+| ![Flyout of the tray icon warning that an app is holding Secure Input, with buttons to explain and auto-fix it](docs/images/tray-secure-input.png) | ![Troubleshoot window listing configuration errors and warnings grouped by file](docs/images/troubleshoot.png) |
 
 ## License
 
