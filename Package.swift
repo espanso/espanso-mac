@@ -9,7 +9,10 @@ let package = Package(
         .executableTarget(
             name: "EspansoUI",
             dependencies: ["EspansoUICore"],
-            resources: [.copy("Resources/espanso-logo.png")]
+            resources: [
+                .copy("Resources/espanso-logo.png"),
+                .copy("Resources/espanso-menubar-icon.png"),
+            ]
         ),
         .testTarget(
             name: "EspansoUICoreTests",
