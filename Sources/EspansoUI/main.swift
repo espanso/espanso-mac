@@ -18,6 +18,8 @@ case "wizard":
     try WizardCommand.run()
 case "textview":
     try TextviewCommand.run(arguments: Array(arguments.dropFirst()))
+case "form":
+    try FormCommand.run()
 case nil:
     FileHandle.standardError.write(Data("management window not implemented yet\n".utf8))
     exit(1)
