@@ -5,7 +5,7 @@ let package = Package(
     name: "espanso-mac",
     platforms: [.macOS(.v26)],
     targets: [
-        .target(name: "EspansoUICore"),
+        .target(name: "EspansoUICore", plugins: ["GenerateVersion"]),
         .executableTarget(
             name: "EspansoUI",
             dependencies: ["EspansoUICore"],
@@ -17,6 +17,12 @@ let package = Package(
         .testTarget(
             name: "EspansoUICoreTests",
             dependencies: ["EspansoUICore"]
+        ),
+        .executableTarget(name: "GenerateVersionTool"),
+        .plugin(
+            name: "GenerateVersion",
+            capability: .buildTool(),
+            dependencies: ["GenerateVersionTool"]
         ),
     ]
 )

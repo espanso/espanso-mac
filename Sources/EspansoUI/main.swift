@@ -21,8 +21,7 @@ case "textview":
 case "form":
     try FormCommand.run()
 case nil:
-    FileHandle.standardError.write(Data("management window not implemented yet\n".utf8))
-    exit(1)
+    try ManagementCommand.run()
 case let .some(subcommand):
     FileHandle.standardError.write(Data("unknown subcommand: \(subcommand)\n".utf8))
     exit(1)
