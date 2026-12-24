@@ -32,6 +32,10 @@ It is a single executable, `espanso-ui`, with two modes:
 | --- |
 | ![Form window built from a layout with a text field, a dropdown, a multiline text field and a checkbox list](docs/images/form.png) |
 
+| Management window |
+| --- |
+| ![Management window's Matches view, with the sidebar, a list of sample matches and the inspector for the selected one](docs/images/management.png) |
+
 ## Development
 
 You need **macOS 26 (Tahoe) or later** and Xcode 26, for the Swift 6.2 toolchain.
