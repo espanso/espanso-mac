@@ -116,6 +116,28 @@ doesn't require a real espanso at all.
 | `EspansoUICore` | Everything that doesn't depend on AppKit: request/reply models, parsing, and view models, so it can be unit-tested without a window |
 | `EspansoUICoreTests` | Unit tests for `EspansoUICore` |
 
+## Releases
+
+`.github/workflows/release.yml` builds a signed, notarized `Espanso-Mac-Universal.dmg` and
+publishes it as a GitHub release. It runs daily, picks the latest `espanso/espanso` tag it hasn't
+released yet, builds `espanso` from that tag **without** the `modulo` feature, builds this repo's
+`espanso-ui` as a universal binary, and assembles both into `Espanso.app` with
+`scripts/create_bundle.sh`. It can also be run manually (with an optional `espanso_version` input
+and a `force` input to rebuild an already-released version).
+
+Signing and notarization need these set on the repo (Settings → Secrets and variables → Actions),
+the same way they're set on espanso's own repo:
+
+| Name | Kind | Contents |
+| --- | --- | --- |
+| `MACOS_CERTIFICATE` | secret | Base64 of your Developer ID Application `.p12` |
+| `MACOS_CERTIFICATE_PWD` | secret | Password for that `.p12` |
+| `MACOS_CERTIFICATE_NAME` | variable | The certificate's common name, e.g. `Developer ID Application: Your Name (TEAMID)` |
+| `MACOS_CI_KEYCHAIN_PWD` | secret | Any password, used only for the temporary CI keychain |
+| `APPLE_ID` | secret | Apple ID used for notarization |
+| `APPLE_APP_SPECIFIC_PASSWORD` | secret | App-specific password for that Apple ID |
+| `APPLE_TEAM_ID` | variable | Your Apple Developer Team ID |
+
 ## License
 
 GPL-3.0, same as [espanso](https://github.com/espanso/espanso). See [LICENSE](LICENSE).
