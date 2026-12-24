@@ -1,0 +1,148 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      espanso_version:
+        description: "espanso tag to build (e.g. v2.4.1). Leave empty for the latest tag."
+        required: false
+      force:
+        description: "Rebuild and release even if a release for this version already exists"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check-version:
+    name: Check espanso version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.decide.outputs.version }}
+      should_release: ${{ steps.decide.outputs.should_release }}
+    steps:
+      - name: Decide which version to build
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ github.event.inputs.espanso_version }}
+          FORCE: ${{ github.event.inputs.force }}
+        run: |
+          if [ -n "${INPUT_VERSION:-}" ]; then
+            VERSION="$INPUT_VERSION"
+          else
+            VERSION=$(git ls-remote --tags --refs https://github.com/espanso/espanso.git \
+              | awk '{ print $2 }' | sed 's#refs/tags/##' \
+              | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1)
+          fi
+          echo "espanso version: $VERSION"
+
+          if [ "${FORCE:-false}" = "true" ]; then
+            SHOULD_RELEASE=true
+          elif gh release view "$VERSION" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "Release $VERSION already exists, skipping"
+            SHOULD_RELEASE=false
+          else
+            SHOULD_RELEASE=true
+          fi
+
+          echo "version=$VERSION" >>"$GITHUB_OUTPUT"
+          echo "should_release=$SHOULD_RELEASE" >>"$GITHUB_OUTPUT"
+
+  build:
+    name: Build, sign and release
+    needs: check-version
+    if: needs.check-version.outputs.should_release == 'true'
+    runs-on: macos-26
+    env:
+      ESPANSO_VERSION: ${{ needs.check-version.outputs.version }}
+    steps:
+      - name: Checkout espanso-mac
+        uses: actions/checkout@v7
+
+      - name: Checkout espanso
+        uses: actions/checkout@v7
+        with:
+          repository: espanso/espanso
+          ref: ${{ env.ESPANSO_VERSION }}
+          path: espanso-src
+
+      - name: Swift version
+        run: swift --version
+
+      - name: Add Rust targets
+        run: rustup target add x86_64-apple-darwin aarch64-apple-darwin
+
+      - name: Build espanso (x86_64, without modulo)
+        working-directory: espanso-src
+        run: |
+          cargo build -p espanso --target x86_64-apple-darwin --release \
+            --no-default-features --features native-tls
+
+      - name: Build espanso (arm64, without modulo)
+        working-directory: espanso-src
+        run: |
+          cargo build -p espanso --target aarch64-apple-darwin --release \
+            --no-default-features --features native-tls
+
+      - name: Build espanso-ui (arm64)
+        run: swift build -c release --arch arm64
+
+      - name: Build espanso-ui (x86_64)
+        run: swift build -c release --arch x86_64 --scratch-path .build-x86_64
+
+      - name: Create app bundle
+        run: scripts/create_bundle.sh espanso-src
+
+      - name: Codesign app bundle
+        env:
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          MACOS_CERTIFICATE_PWD: ${{ secrets.MACOS_CERTIFICATE_PWD }}
+          MACOS_CERTIFICATE_NAME: ${{ vars.MACOS_CERTIFICATE_NAME }}
+          MACOS_CI_KEYCHAIN_PWD: ${{ secrets.MACOS_CI_KEYCHAIN_PWD }}
+        run: |
+          echo "$MACOS_CERTIFICATE" | base64 --decode >certificate.p12
+          security create-keychain -p "$MACOS_CI_KEYCHAIN_PWD" espansomac.keychain
+          security default-keychain -s espansomac.keychain
+          security unlock-keychain -p "$MACOS_CI_KEYCHAIN_PWD" espansomac.keychain
+          security import certificate.p12 -k espansomac.keychain -P "$MACOS_CERTIFICATE_PWD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$MACOS_CI_KEYCHAIN_PWD" espansomac.keychain
+          security list-keychains -d user -s espansomac.keychain $(security list-keychains -d user | sed 's/"//g')
+          rm -f certificate.p12
+          security find-identity -v -p codesigning espansomac.keychain
+          /usr/bin/codesign --force --deep --options runtime --timestamp \
+            -s "$MACOS_CERTIFICATE_NAME" target/mac/Espanso.app -v
+
+      - name: Create DMG archive
+        run: |
+          hdiutil create -volname "Espanso" \
+            -srcfolder target/mac/Espanso.app \
+            -ov -format UDZO \
+            Espanso-Mac-Universal.dmg
+
+      - name: Notarize DMG
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: |
+          xcrun notarytool submit Espanso-Mac-Universal.dmg \
+            --apple-id "$APPLE_ID" \
+            --password "$APPLE_APP_SPECIFIC_PASSWORD" \
+            --team-id "$APPLE_TEAM_ID" \
+            --wait
+          xcrun stapler staple Espanso-Mac-Universal.dmg
+
+      - name: Create release and upload DMG
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$ESPANSO_VERSION" \
+            --title "$ESPANSO_VERSION" \
+            --notes "Built from espanso@$ESPANSO_VERSION, with this repo's native macOS UI. Signed and notarized." \
+            Espanso-Mac-Universal.dmg
